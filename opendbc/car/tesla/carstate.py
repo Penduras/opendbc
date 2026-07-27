@@ -1,6 +1,6 @@
 import copy
 from opendbc.can import CANDefine, CANParser
-from opendbc.car import Bus, structs
+from opendbc.car import Bus, create_button_events, structs
 from opendbc.car.carlog import carlog
 from opendbc.car.common.conversions import Conversions as CV
 from opendbc.car.interfaces import CarStateBase
@@ -8,6 +8,13 @@ from opendbc.car.tesla.teslacan import get_steer_ctrl_type
 from opendbc.car.tesla.values import DBC, CANBUS, GEAR_MAP, STEER_THRESHOLD, TeslaFlags, TeslaLegacyParams, CAR, LEGACY_CARS
 
 ButtonType = structs.CarState.ButtonEvent.Type
+
+# xnor: cruise stalk push-forward (cancel) has no dedicated DI_cruiseState value of its
+# own - it just drops straight to OFF, indistinguishable from other disables, and Tesla's
+# buttonEvents was never wired up (see below), so MADS had no signal to gracefully
+# disengage lateral on cancel (see selfdrive/selfdrived/mads.py). STW_ACTN_RQ's
+# SpdCtrlLvr_Stat is the raw stalk lever position - FWD (1) is push-forward/cancel.
+STALK_BUTTONS = {1: ButtonType.cancel}  # SpdCtrlLvr_Stat: 1 = "FWD"
 
 
 class CarState(CarStateBase):
@@ -40,6 +47,7 @@ class CarState(CarStateBase):
     self.cruise_enabled_prev = False
     self.fsd14_error_logged = False
     self.suspected_fsd14 = False
+    self.spd_ctrl_lvr_stat_prev = 0
 
     self.hands_on_level = 0
     self.das_control = None
@@ -220,6 +228,12 @@ class CarState(CarStateBase):
     ret.standstill = cruise_state == "STANDSTILL"
     ret.accFaulted = cruise_state == "FAULT"
 
+    # Cruise stalk (STW_ACTN_RQ.SpdCtrlLvr_Stat) - only cancel (push-forward) is wired up,
+    # see STALK_BUTTONS above
+    spd_ctrl_lvr_stat = int(cp_chassis.vl["STW_ACTN_RQ"]["SpdCtrlLvr_Stat"])
+    ret.buttonEvents = create_button_events(spd_ctrl_lvr_stat, self.spd_ctrl_lvr_stat_prev, STALK_BUTTONS)
+    self.spd_ctrl_lvr_stat_prev = spd_ctrl_lvr_stat
+
     # Gear
     ret.gearShifter = GEAR_MAP[self.can_defines["DI_torque2"]["DI_gear"].get(int(cp_chassis.vl["DI_torque2"]["DI_gear"]), "DI_GEAR_INVALID")]
 
@@ -250,7 +264,9 @@ class CarState(CarStateBase):
     # Stock Autosteer should be off (includes FSD)
     # ret.invalidLkasSetting = cp_ap_party.vl["DAS_settings"]["DAS_autosteerEnabled"] != 0
 
-    # Buttons # ToDo: add Gap adjust button
+    # Buttons: cancel is populated above alongside cruise state (needs SpdCtrlLvr_Stat's
+    # prev-value tracking, which lives with the rest of the cruise-stalk read).
+    # ToDo: add Gap adjust button
 
     # Messages needed by carcontroller
     self.das_control = copy.copy(cp_ap_pt.vl["DAS_control"])
