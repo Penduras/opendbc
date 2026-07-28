@@ -211,6 +211,10 @@ struct CarState {
   stockNavRouteActive @61 :Bool;
   stockNavNextManeuverDistance @62 :Float32;  # m, distance to the next turn/branch
   stockNavNextManeuverLeft @63 :Bool;  # next maneuver is a left-side exit/turn
+  stockNavControlledAccess @64 :Bool;  # diagnostic: is DAS treating the current road as a
+                                        # controlled-access highway (Navigate-on-Autopilot's
+                                        # actual scope) - explains nextManeuverDistance
+                                        # staying pinned at its 300m ceiling on ordinary roads
 
   # cruise state
   cruiseState @10 :CruiseState;
