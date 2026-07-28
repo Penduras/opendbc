@@ -206,6 +206,12 @@ struct CarState {
   lowSpeedAlert @56 :Bool;  # lost steering control due to a dynamic min steering speed
   blockPcmEnable @60 :Bool;  # whether to allow PCM to enable this frame
 
+  # stock in-car navigation (currently Tesla-only: UI_driverAssistMapData, sourced from
+  # the infotainment computer's active route - see opendbc/car/tesla/carstate.py)
+  stockNavRouteActive @61 :Bool;
+  stockNavNextManeuverDistance @62 :Float32;  # m, distance to the next turn/branch
+  stockNavNextManeuverLeft @63 :Bool;  # next maneuver is a left-side exit/turn
+
   # cruise state
   cruiseState @10 :CruiseState;
 
