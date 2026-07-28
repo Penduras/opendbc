@@ -256,7 +256,6 @@ class CarState(CarStateBase):
     ret.stockNavRouteActive = bool(nav_map_data["UI_navRouteActive"])
     ret.stockNavNextManeuverDistance = nav_map_data["UI_nextBranchDist"]
     ret.stockNavNextManeuverLeft = bool(nav_map_data["UI_nextBranchLeftOffRamp"])
-    ret.stockNavControlledAccess = bool(nav_map_data["UI_controlledAccess"])
 
     # Seatbelt
     if self.CP.flags & TeslaLegacyParams.NO_SDM1:
