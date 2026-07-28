@@ -249,14 +249,6 @@ class CarState(CarStateBase):
       ret.leftBlinker = cp_chassis.vl["GTW_carState"]["BC_indicatorLStatus"] == 1
       ret.rightBlinker = cp_chassis.vl["GTW_carState"]["BC_indicatorRStatus"] == 1
 
-    # Stock in-car navigation (UI_driverAssistMapData is DAS's own view of the active
-    # route from the infotainment computer - only distance/direction to the next turn is
-    # decoded so far; the message has ~25 undecoded bits left for anything beyond this)
-    nav_map_data = cp_chassis.vl["UI_driverAssistMapData"]
-    ret.stockNavRouteActive = bool(nav_map_data["UI_navRouteActive"])
-    ret.stockNavNextManeuverDistance = nav_map_data["UI_nextBranchDist"]
-    ret.stockNavNextManeuverLeft = bool(nav_map_data["UI_nextBranchLeftOffRamp"])
-
     # Seatbelt
     if self.CP.flags & TeslaLegacyParams.NO_SDM1:
       ret.seatbeltUnlatched = cp_chassis.vl["RCM_status"]["RCM_buckleDriverStatus"] != 1
