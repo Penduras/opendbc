@@ -43,10 +43,6 @@ class CarInterface(CarInterfaceBase):
       ret.openpilotLongitudinalControl = True
       ret.safetyConfigs[0].safetyParam |= TeslaSafetyFlags.LONG_CONTROL.value
 
-      ret.vEgoStopping = 0.1
-      ret.vEgoStarting = 0.1
-      ret.stoppingDecelRate = 0.3
-
     fsd_14 = any(fw.ecu == Ecu.eps and fw.fwVersion in FSD_14_FW.get(candidate, []) for fw in car_fw)
     if fsd_14:
       ret.flags |= TeslaFlags.FSD_14.value
@@ -89,10 +85,11 @@ class CarInterface(CarInterfaceBase):
     ret.openpilotLongitudinalControl = True
     ret.safetyConfigs[0].safetyParam |= TeslaSafetyFlags.LONG_CONTROL.value
 
-    ret.vEgoStopping = 0.1
-    ret.vEgoStarting = 0.1
-    ret.stoppingDecelRate = 0.3
-
+    # xnor: vEgoStopping/vEgoStarting/stoppingDecelRate dropped during the xnor-dev
+    # resync merge (2026-08-15) - confirmed dead in the current codebase (grepped both
+    # openpilot/ and opendbc/, zero consumers; should_stop() in drive_helpers.py
+    # hardcodes its own threshold instead of reading CarParams.vEgoStopping). Matches
+    # xnor-dev's own current state, which also no longer sets these for Tesla.
     # ret.dashcamOnly = candidate in (CAR.TESLA_MODEL_X) # dashcam only, pending find invalidLkasSetting signal
 
     return ret
