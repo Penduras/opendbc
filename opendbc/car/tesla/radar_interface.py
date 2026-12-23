@@ -59,7 +59,6 @@ class RadarInterface(RadarInterfaceBase):
       self.num_points = RADAR_MSG_COUNT // 2
 
     self.radar_off_can = CP.radarUnavailable
-    self.camera_fallback = CP.carFingerprint == CAR.TESLA_MODEL_S_HW3
     self.rcp = get_radar_can_parser(CP)
     self.last_radar_data: structs.RadarData | None = None
 
@@ -94,14 +93,7 @@ class RadarInterface(RadarInterfaceBase):
       radar_status = self.rcp.vl['RadarStatus']
       if radar_status['shortTermUnavailable']:
         ret.errors.radarUnavailableTemporary = True
-      if radar_status['vehDynamicsError']:
-        ret.errors.radarFault = True
-      if radar_status['sensorBlocked']:
-        if self.camera_fallback:
-          # xnor: not a fault here. Drop all points so radard falls back to the camera, and let openpilot warn.
-          ret.errors.radarBlocked = True
-          self.pts.clear()
-          return ret
+      if radar_status['sensorBlocked'] or radar_status['vehDynamicsError']:
         ret.errors.radarFault = True
     elif self.bosch_radar:
       radar_status = self.rcp.vl['TeslaRadarSguInfo']

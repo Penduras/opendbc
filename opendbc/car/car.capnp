@@ -309,7 +309,6 @@ struct RadarData @0x888ad6581cf0aacb {
     radarFault @1 :Bool;
     wrongConfig @2 :Bool;
     radarUnavailableTemporary @3 :Bool;  # radar data is temporarily unavailable due to conditions the car sets
-    radarBlocked @4 :Bool;  # xnor: sensor covered (snow/ice); no points, the camera alone tracks the lead
   }
 
   # similar to LiveTracks
